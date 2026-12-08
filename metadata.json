@@ -1,0 +1,6 @@
+{
+  "name": "InsightAI",
+  "description": "Your free browser-first AI analyst for marketing and ecommerce data.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

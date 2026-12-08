@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>InsightAI — Your free AI analyst for marketing and ecommerce data</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#faf8ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#dae2fd",
+            "surface-variant": "#dae2fd",
+            "on-tertiary-fixed": "#2a1700",
+            "primary-container": "#4f46e5",
+            "surface-container": "#eaedff",
+            "surface": "#faf8ff",
+            "surface-container-high": "#e2e7ff",
+            "secondary-container": "#6cf8bb",
+            "surface-container-low": "#f2f3ff",
+            "secondary-fixed-dim": "#4edea3",
+            "on-tertiary-container": "#ffd4a4",
+            "tertiary-fixed-dim": "#ffb95f",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#6ffbbe",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#0f0069",
+            "on-primary-fixed-variant": "#3323cc",
+            "secondary": "#006c49",
+            "surface-dim": "#d2d9f4",
+            "tertiary-fixed": "#ffddb8",
+            "outline-variant": "#c7c4d8",
+            "on-tertiary-fixed-variant": "#653e00",
+            "inverse-primary": "#c3c0ff",
+            "outline": "#777587",
+            "primary": "#3525cd",
+            "on-surface": "#131b2e",
+            "on-surface-variant": "#464555",
+            "on-secondary-fixed": "#002113",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary-container": "#dad7ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary-fixed-dim": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#684000",
+            "on-secondary-container": "#00714d",
+            "error": "#ba1a1a",
+            "primary-fixed": "#e2dfff",
+            "surface-tint": "#4d44e3",
+            "inverse-on-surface": "#eef0ff",
+            "tertiary-container": "#885500",
+            "on-secondary": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#283044",
+            "on-background": "#131b2e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface dark:bg-inverse-surface dark:text-inverse-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-4 md:px-8 max-w-7xl mx-auto h-16">
+<!-- Brand Logo -->
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+</div>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-inverse-on-surface tracking-tight">InsightAI</span>
+</a>
+<!-- Desktop Navigation Links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-150" href="#how-it-works">How it works</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-150" href="#sources">Sources</a>
+<a class="text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-150" href="#faq">FAQ</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-2 md:gap-3">
+<!-- English / Hindi Toggle -->
+<button aria-label="Toggle language" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-outline-variant dark:border-outline bg-surface-container-low dark:bg-surface-container-high/10 text-label-md font-label-md text-on-surface dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high/20 transition-colors duration-150" id="lang-toggle" type="button">
+<span class="material-symbols-outlined text-[16px]">translate</span>
+<span id="lang-label">EN</span>
+</button>
+<!-- Dark Mode Toggle -->
+<button aria-label="Toggle dark mode" class="p-2 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high/20 transition-colors duration-150" id="theme-toggle" type="button">
+<span class="material-symbols-outlined text-[20px]" id="theme-icon">dark_mode</span>
+</button>
+<!-- Primary CTA -->
+<a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-sm transition-all duration-150 active:scale-95" href="#preview">
+<span>Connect My Data</span>
+</a>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 px-4 md:px-8 max-w-7xl mx-auto">
+<div class="max-w-4xl mx-auto text-center">
+<!-- Pill Badge -->
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container dark:bg-surface-container-high/15 border border-outline-variant/60 dark:border-outline/40 mb-6">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant">100% Free &amp; Browser-First Analytics</span>
+</div>
+<!-- Headline -->
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface dark:text-inverse-on-surface mb-5" id="hero-title">
+          Your free AI analyst for marketing and ecommerce data.
+        </h1>
+<!-- Subheadline -->
+<p class="font-body-lg text-body-lg text-on-surface-variant dark:text-surface-variant max-w-2xl mx-auto mb-8" id="hero-subtitle">
+          Code does all the calculations—SQL, Python, and formulas run deterministically in your browser. AI only explains the results in plain English or Hindi.
+        </p>
+<!-- Primary Buttons -->
+<div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-10">
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg shadow-sm transition-all duration-150 active:scale-95" href="#preview">
+<span class="material-symbols-outlined text-[20px]">play_circle</span>
+<span>Try Demo Data (no upload)</span>
+</a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline text-on-surface dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high/10 font-label-lg text-label-lg transition-all duration-150 active:scale-95" href="#sources">
+<span class="material-symbols-outlined text-[20px]">cable</span>
+<span>Connect My Data</span>
+</a>
+</div>
+<!-- Trust Badges Row -->
+<div class="flex flex-wrap items-center justify-center gap-3 md:gap-4">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest dark:bg-surface-container-high/10 border border-outline-variant/70 dark:border-outline/40 font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span>Math done by code, not AI</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest dark:bg-surface-container-high/10 border border-outline-variant/70 dark:border-outline/40 font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary dark:text-inverse-primary">lock</span>
+<span>Data stays in your browser</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest dark:bg-surface-container-high/10 border border-outline-variant/70 dark:border-outline/40 font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary dark:text-inverse-primary">shield</span>
+<span>Original data never changed</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest dark:bg-surface-container-high/10 border border-outline-variant/70 dark:border-outline/40 font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">payments</span>
+<span>100% free</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Sample Dashboard Preview Card (Notion-meets-Looker-Studio) -->
+<section class="px-4 md:px-8 max-w-7xl mx-auto pb-20" id="preview">
+<div class="rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-sm overflow-hidden">
+<!-- Preview Window Topbar -->
+<div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-surface-container-low dark:bg-surface-container-high/10 border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">Q1 Ecommerce &amp; Ad Performance — Demo Workspace</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 dark:bg-secondary/20 border border-secondary/30 text-secondary dark:text-secondary-fixed font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Code-calculated</span>
+</div>
+</div>
+<!-- Preview Body -->
+<div class="p-5 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left 7 cols: KPI Row + Chart -->
+<div class="lg:col-span-7 space-y-6">
+<!-- KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="p-4 rounded-xl bg-surface-bright dark:bg-surface-container-high/5 border border-outline-variant/80 dark:border-outline/50">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">Blended ROAS</span>
+<span class="font-label-sm text-label-sm text-secondary dark:text-secondary-fixed">+14.2%</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface dark:text-inverse-on-surface">4.28x</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant mt-1">Revenue / Ad Spend</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-bright dark:bg-surface-container-high/5 border border-outline-variant/80 dark:border-outline/50">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">Total Ad Spend</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant">Meta + Google</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface dark:text-inverse-on-surface">₹4,82,500</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant mt-1">Last 30 days</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-bright dark:bg-surface-container-high/5 border border-outline-variant/80 dark:border-outline/50">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant">Net Orders</span>
+<span class="font-label-sm text-label-sm text-secondary dark:text-secondary-fixed">+8.6%</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface dark:text-inverse-on-surface">1,492</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant mt-1">Shopify verified</div>
+</div>
+</div>
+<!-- Looker-style Bar Chart Card -->
+<div class="p-5 rounded-xl bg-surface-bright dark:bg-surface-container-high/5 border border-outline-variant/80 dark:border-outline/50">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">Channel ROAS Comparison</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">Calculated via Python pandas dataframe</p>
+</div>
+<span class="font-code-sm text-code-sm px-2 py-1 rounded bg-surface-container dark:bg-surface-container-high/20 text-on-surface-variant dark:text-surface-variant">df.groupby('channel')</span>
+</div>
+<div class="space-y-3.5">
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface dark:text-inverse-on-surface">Google Search Ads</span>
+<span class="font-semibold text-primary dark:text-inverse-primary">5.12x</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container dark:bg-surface-container-high/20 overflow-hidden">
+<div class="h-full rounded-full bg-primary-container" style="width: 85%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface dark:text-inverse-on-surface">Meta Advantage+</span>
+<span class="font-semibold text-primary dark:text-inverse-primary">3.94x</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container dark:bg-surface-container-high/20 overflow-hidden">
+<div class="h-full rounded-full bg-primary-container/80" style="width: 66%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface dark:text-inverse-on-surface">Meta Retargeting</span>
+<span class="font-semibold text-secondary dark:text-secondary-fixed">6.40x</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container dark:bg-surface-container-high/20 overflow-hidden">
+<div class="h-full rounded-full bg-secondary" style="width: 94%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right 5 cols: AI Explanation + Code Drawer -->
+<div class="lg:col-span-5 flex flex-col justify-between p-5 rounded-xl bg-surface-container-low dark:bg-surface-container-high/10 border border-outline-variant/80 dark:border-outline/50">
+<div>
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-[20px] text-primary dark:text-inverse-primary">auto_awesome</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">AI Explanation</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface dark:text-inverse-on-surface mb-4 leading-relaxed">
+                Your <strong>Blended ROAS</strong> improved by <strong>14.2%</strong> this month. While Meta Advantage+ drove the highest volume (62% of orders), <strong>Google Search Ads</strong> delivered a higher return at <strong>5.12x</strong>.
+              </p>
+<div class="p-3 rounded-lg bg-tertiary-fixed/40 dark:bg-tertiary/20 border border-tertiary-fixed-dim/50 mb-4">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary dark:text-tertiary-fixed-dim mt-0.5">warning</span>
+<p class="font-body-sm text-body-sm text-on-tertiary-fixed-variant dark:text-tertiary-fixed">
+<strong>Anomaly detected:</strong> 14 duplicate order IDs were automatically excluded during the Clean step.
+                  </p>
+</div>
+</div>
+</div>
+<!-- Code Verification Block -->
+<div class="rounded-lg bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline p-3.5">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant">VERIFIED PYTHON CALCULATION</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">terminal</span>
+</div>
+<pre class="font-code-sm text-code-sm text-on-surface dark:text-inverse-on-surface overflow-x-auto"><code>roas = df['revenue'].sum() / df['spend'].sum()
+# Output: 4.2814 (rounded to 4.28x)</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5-Step "How it works" Horizontal Flow -->
+<section class="py-16 px-4 md:px-8 max-w-7xl mx-auto" id="how-it-works">
+<div class="text-center max-w-2xl mx-auto mb-12">
+<h2 class="font-headline-md text-headline-md text-on-surface dark:text-inverse-on-surface mb-3">How it works</h2>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant">
+          From raw, messy exports to verified insights in five transparent steps.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+<!-- Step 1: Connect -->
+<div class="p-5 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container dark:bg-surface-container-high/20 text-primary dark:text-inverse-primary flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[22px]">cable</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary dark:text-inverse-primary mb-1">STEP 01</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-1.5">Connect</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">Upload CSV/Excel or link your ad &amp; store accounts locally.</p>
+</div>
+<!-- Step 2: Clean -->
+<div class="p-5 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container dark:bg-surface-container-high/20 text-primary dark:text-inverse-primary flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[22px]">cleaning_services</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary dark:text-inverse-primary mb-1">STEP 02</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-1.5">Clean</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">Auto-detect duplicates, missing dates, and currency mismatches.</p>
+</div>
+<!-- Step 3: Understand -->
+<div class="p-5 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container dark:bg-surface-container-high/20 text-primary dark:text-inverse-primary flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[22px]">psychology</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary dark:text-inverse-primary mb-1">STEP 03</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-1.5">Understand</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">Ask questions in plain English or Hindi; code computes the math.</p>
+</div>
+<!-- Step 4: Discover -->
+<div class="p-5 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container dark:bg-surface-container-high/20 text-primary dark:text-inverse-primary flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[22px]">insights</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary dark:text-inverse-primary mb-1">STEP 04</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-1.5">Discover</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">Spot winning campaigns, wasted ad spend, and SKU trends.</p>
+</div>
+<!-- Step 5: Report -->
+<div class="p-5 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container dark:bg-surface-container-high/20 text-primary dark:text-inverse-primary flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[22px]">summarize</span>
+</div>
+<div class="font-label-sm text-label-sm text-primary dark:text-inverse-primary mb-1">STEP 05</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-1.5">Report</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">Export clean summaries and charts with code-verified numbers.</p>
+</div>
+</div>
+</section>
+<!-- Supported Sources Row -->
+<section class="py-12 px-4 md:px-8 max-w-7xl mx-auto" id="sources">
+<div class="p-8 rounded-xl bg-surface-container-low dark:bg-surface-container-high/10 border border-outline-variant/70 dark:border-outline/40 text-center">
+<h2 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface mb-2">Supported data sources</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant mb-8">
+          Works with the tools you already use every day.
+        </p>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+<div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/80 dark:border-outline/50">
+<span class="material-symbols-outlined text-[26px] text-primary dark:text-inverse-primary">ads_click</span>
+<span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Google Ads</span>
+</div>
+<div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/80 dark:border-outline/50">
+<span class="material-symbols-outlined text-[26px] text-primary dark:text-inverse-primary">campaign</span>
+<span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Meta Ads</span>
+</div>
+<div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/80 dark:border-outline/50">
+<span class="material-symbols-outlined text-[26px] text-tertiary dark:text-tertiary-fixed-dim">bar_chart</span>
+<span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">GA4</span>
+</div>
+<div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/80 dark:border-outline/50">
+<span class="material-symbols-outlined text-[26px] text-secondary dark:text-secondary-fixed">storefront</span>
+<span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Shopify</span>
+</div>
+<div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/80 dark:border-outline/50">
+<span class="material-symbols-outlined text-[26px] text-secondary dark:text-secondary-fixed">table_chart</span>
+<span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Google Sheets</span>
+</div>
+<div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/80 dark:border-outline/50">
+<span class="material-symbols-outlined text-[26px] text-on-surface-variant dark:text-surface-variant">description</span>
+<span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">CSV / Excel</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Short FAQ Accordion Section -->
+<section class="py-16 px-4 md:px-8 max-w-3xl mx-auto" id="faq">
+<div class="text-center mb-10">
+<h2 class="font-headline-md text-headline-md text-on-surface dark:text-inverse-on-surface mb-2">Frequently Asked Questions</h2>
+<p class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant">Everything you need to know about how InsightAI works.</p>
+</div>
+<div class="space-y-3" id="faq-accordion">
+<!-- FAQ 1 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline overflow-hidden">
+<button class="faq-trigger w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high/10 transition-colors" type="button">
+<span>How is InsightAI 100% free?</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-md text-body-md text-on-surface-variant dark:text-surface-variant">
+            Because all data processing, cleaning, and calculations run directly inside your browser using local code—we don't pay for expensive cloud data warehouses to store or crunch your files.
+          </div>
+</div>
+<!-- FAQ 2 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline overflow-hidden">
+<button class="faq-trigger w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high/10 transition-colors" type="button">
+<span>Why do you say "Math done by code, not AI"?</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-md text-body-md text-on-surface-variant dark:text-surface-variant">
+            Large language models can hallucinate when doing arithmetic. InsightAI writes and executes deterministic Python/SQL code to calculate your ROAS, CPA, and totals, and only uses AI to explain those verified numbers.
+          </div>
+</div>
+<!-- FAQ 3 -->
+<div class="rounded-xl bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline overflow-hidden">
+<button class="faq-trigger w-full flex items-center justify-between p-5 text-left font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-high/10 transition-colors" type="button">
+<span>Does my store or ad data leave my device?</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200">expand_more</span>
+</button>
+<div class="faq-content hidden px-5 pb-5 font-body-md text-body-md text-on-surface-variant dark:text-surface-variant">
+            No. Your CSVs, Excel sheets, and connected tables stay in your browser's local memory. Your original files are never modified.
+          </div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<div class="flex flex-col md:flex-row justify-between items-center gap-4 w-full px-8 py-6 max-w-7xl mx-auto">
+<div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">© 2025 InsightAI. Numbers by code. Explanation by AI.</span>
+<span class="hidden sm:inline text-outline-variant">•</span>
+<span class="font-label-md text-label-md text-tertiary dark:text-tertiary-fixed-dim">AI can be wrong, always verify.</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Privacy</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Terms</a>
+</div>
+</div>
+</footer>
+<script>
+    // Dark Mode Toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const htmlEl = document.documentElement;
+
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      themeIcon.textContent = htmlEl.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+    });
+
+    // English / Hindi Toggle
+    const langToggle = document.getElementById('lang-toggle');
+    const langLabel = document.getElementById('lang-label');
+    const heroTitle = document.getElementById('hero-title');
+    const heroSubtitle = document.getElementById('hero-subtitle');
+    let isHindi = false;
+
+    langToggle.addEventListener('click', () => {
+      isHindi = !isHindi;
+      langLabel.textContent = isHindi ? 'HI' : 'EN';
+      if (isHindi) {
+        heroTitle.textContent = 'मार्केटिंग और ईकॉमर्स डेटा के लिए आपका मुफ़्त AI एनालिस्ट।';
+        heroSubtitle.textContent = 'सारी गणना कोड द्वारा आपके ब्राउज़र में होती है—AI केवल सरल भाषा में परिणाम समझाता है।';
+      } else {
+        heroTitle.textContent = 'Your free AI analyst for marketing and ecommerce data.';
+        heroSubtitle.textContent = 'Code does all the calculations—SQL, Python, and formulas run deterministically in your browser. AI only explains the results in plain English or Hindi.';
+      }
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.material-symbols-outlined');
+        const isOpen = !content.classList.contains('hidden');
+        content.classList.toggle('hidden', isOpen);
+        icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+    });
+  </script>
+</body></html>

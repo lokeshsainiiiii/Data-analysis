@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>InsightAI — Connect &amp; Prepare Data</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#faf8ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#dae2fd",
+            "surface-variant": "#dae2fd",
+            "on-tertiary-fixed": "#2a1700",
+            "primary-container": "#4f46e5",
+            "surface-container": "#eaedff",
+            "surface": "#faf8ff",
+            "surface-container-high": "#e2e7ff",
+            "secondary-container": "#6cf8bb",
+            "surface-container-low": "#f2f3ff",
+            "secondary-fixed-dim": "#4edea3",
+            "on-tertiary-container": "#ffd4a4",
+            "tertiary-fixed-dim": "#ffb95f",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#6ffbbe",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#0f0069",
+            "on-primary-fixed-variant": "#3323cc",
+            "secondary": "#006c49",
+            "surface-dim": "#d2d9f4",
+            "tertiary-fixed": "#ffddb8",
+            "outline-variant": "#c7c4d8",
+            "on-tertiary-fixed-variant": "#653e00",
+            "inverse-primary": "#c3c0ff",
+            "outline": "#777587",
+            "primary": "#3525cd",
+            "on-surface": "#131b2e",
+            "on-surface-variant": "#464555",
+            "on-secondary-fixed": "#002113",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary-container": "#dad7ff",
+            "on-secondary-fixed-variant": "#005236",
+            "primary-fixed-dim": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#684000",
+            "on-secondary-container": "#00714d",
+            "error": "#ba1a1a",
+            "primary-fixed": "#e2dfff",
+            "surface-tint": "#4d44e3",
+            "inverse-on-surface": "#eef0ff",
+            "tertiary-container": "#885500",
+            "on-secondary": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#283044",
+            "on-background": "#131b2e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex">
+<!-- Left Sidebar (SideNavBar) -->
+<aside class="hidden lg:flex flex-col justify-between h-screen sticky top-0 w-60 bg-surface-container-lowest border-r border-outline-variant px-4 py-6 shrink-0">
+<div class="space-y-6">
+<!-- Header / Brand -->
+<div class="px-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">insights</span>
+</div>
+<div>
+<div class="text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight">InsightAI</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block"></span>
+              Saved on this device
+            </div>
+</div>
+</div>
+</div>
+<!-- Sidebar Primary CTA -->
+<button class="w-full flex items-center justify-center gap-2 bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg py-2.5 px-4 rounded-lg transition-colors duration-150 active:scale-98 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Run Full Analysis</span>
+</button>
+<!-- Main Navigation Tabs -->
+<nav aria-label="Workspace Navigation" class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 text-body-sm font-body-sm text-primary font-semibold border-l-2 border-primary pl-3 transition-colors duration-150 active:scale-98" href="#connect">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">cable</span>
+<span>Connect</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-body-sm font-body-sm text-on-surface-variant pl-3 hover:bg-surface-container-low hover:text-on-surface rounded-r-lg transition-colors duration-150 active:scale-98" href="#clean">
+<span class="material-symbols-outlined text-[20px]">cleaning_services</span>
+<span>Clean</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-body-sm font-body-sm text-on-surface-variant pl-3 hover:bg-surface-container-low hover:text-on-surface rounded-r-lg transition-colors duration-150 active:scale-98" href="#dashboard">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 text-body-sm font-body-sm text-on-surface-variant pl-3 hover:bg-surface-container-low hover:text-on-surface rounded-r-lg transition-colors duration-150 active:scale-98" href="#report">
+<span class="material-symbols-outlined text-[20px]">summarize</span>
+<span>Report</span>
+</a>
+</nav>
+</div>
+<!-- Footer Tabs -->
+<div class="space-y-1 pt-4 border-t border-outline-variant">
+<a class="flex items-center gap-3 py-2 text-body-sm font-body-sm text-on-surface-variant pl-3 hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors duration-150" href="#projects">
+<span class="material-symbols-outlined text-[20px]">folder_open</span>
+<span>Projects</span>
+</a>
+<a class="flex items-center gap-3 py-2 text-body-sm font-body-sm text-on-surface-variant pl-3 hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors duration-150" href="#settings">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 bg-surface-container-lowest shadow-sm">
+<div class="flex justify-between items-center w-full px-4 sm:px-8 max-w-7xl mx-auto h-16 gap-4">
+<!-- Mobile Brand + Pipeline Progress Bar -->
+<div class="flex items-center gap-4 min-w-0">
+<span class="lg:hidden text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight">InsightAI</span>
+<!-- 5-Step Pipeline Progress Bar -->
+<nav aria-label="Pipeline Steps" class="hidden md:flex items-center gap-2 lg:gap-5">
+<a class="flex items-center gap-2 text-label-md font-label-md text-primary font-semibold border-b-2 border-primary pb-1 transition-colors duration-150" href="#connect">
+<span class="w-5 h-5 rounded-full bg-primary-container text-on-primary text-label-sm font-label-sm flex items-center justify-center">1</span>
+<span>Connect</span>
+</a>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">chevron_right</span>
+<a class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#clean">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm flex items-center justify-center">2</span>
+<span>Clean</span>
+</a>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">chevron_right</span>
+<a class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#understand">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm flex items-center justify-center">3</span>
+<span>Understand</span>
+</a>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">chevron_right</span>
+<a class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#discover">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm flex items-center justify-center">4</span>
+<span>Discover</span>
+</a>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">chevron_right</span>
+<a class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#report">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm flex items-center justify-center">5</span>
+<span>Report</span>
+</a>
+</nav>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-2 sm:gap-3 shrink-0">
+<!-- Code-calculated badge with tooltip -->
+<div class="relative group">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-label-md font-label-md" type="button">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>Code-calculated</span>
+</button>
+<div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full mt-2 w-64 p-3 rounded-xl bg-inverse-surface text-inverse-on-surface text-body-sm font-body-sm shadow-lg z-50">
+              All metrics, joins, and totals are computed deterministically by Python/SQL code—never guessed by AI.
+            </div>
+</div>
+<button aria-label="Translate" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</button>
+<button aria-label="Toggle dark mode" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+<button aria-label="Settings" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Analytical Canvas -->
+<main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div class="space-y-1">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
+            Connect &amp; Prepare Data
+          </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Import your store, ad, or spreadsheet files. InsightAI detects headers, schemas, and joins automatically.
+          </p>
+</div>
+<!-- Subtle File Size Limit Indicator -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface-variant self-start sm:self-auto">
+<span class="material-symbols-outlined text-[16px] text-primary">info</span>
+<span>Max 50 MB per file · CSV, XLSX, XLS</span>
+</div>
+</div>
+<!-- 3 Source Cards Side-by-Side -->
+<section aria-label="Data Sources" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Card 1: Google Drive -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-5 hover:shadow-md transition-shadow duration-150">
+<div class="space-y-3">
+<div class="w-11 h-11 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">add_to_drive</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Choose files from Google Drive</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Import Google Sheets, CSVs, or Excel exports directly from your workspace.
+              </p>
+</div>
+</div>
+<div class="space-y-3">
+<button class="w-full py-2.5 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150 flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">folder_shared</span>
+<span>Select from Drive</span>
+</button>
+<p class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">lock</span>
+<span>We only see files you pick</span>
+</p>
+</div>
+</div>
+<!-- Card 2: Drag-and-Drop CSV/Excel Upload Zone -->
+<div class="bg-surface-container-lowest border-2 border-dashed border-primary-fixed-dim rounded-xl p-6 flex flex-col justify-between gap-4 hover:bg-surface-container-low/50 transition-colors duration-150 cursor-pointer" id="dropzone">
+<div class="flex flex-col items-center text-center space-y-3 my-auto py-2">
+<div class="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">upload_file</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Drag &amp; drop CSV or Excel</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                or <span class="text-primary font-semibold underline underline-offset-2">browse from your computer</span>
+</p>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-full">
+              Supports multi-sheet .xlsx &amp; .csv
+            </span>
+</div>
+<input accept=".csv,.xlsx,.xls" class="hidden" id="fileInput" multiple="" type="file"/>
+</div>
+<!-- Card 3: Use Demo Data -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-5 hover:shadow-md transition-shadow duration-150">
+<div class="space-y-3">
+<div class="w-11 h-11 rounded-xl bg-secondary-container/50 flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[24px]">dataset</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Use demo data</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Explore InsightAI with a pre-loaded ecommerce dataset (Orders, Customers &amp; Google Ads).
+              </p>
+</div>
+</div>
+<button class="w-full py-2.5 px-4 rounded-lg bg-surface-container-low border border-outline-variant text-primary font-label-lg text-label-lg hover:bg-surface-container transition-colors duration-150 flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Load Demo Dataset</span>
+</button>
+</div>
+</section>
+<!-- Gemini API Key Section -->
+<section aria-label="API Configuration" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-primary">key</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Gemini API Key</h2>
+</div>
+<a class="inline-flex items-center gap-1 text-label-md font-label-md text-primary hover:underline" href="https://aistudio.google.com/app/apikey" rel="noopener noreferrer" target="_blank">
+<span>Get a free key</span>
+<span class="material-symbols-outlined text-[15px]">open_in_new</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="space-y-1.5">
+<label class="block text-label-md font-label-md text-on-surface" for="geminiKey">Primary Gemini API Key</label>
+<div class="relative">
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 pr-10 text-code-md font-code-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" id="geminiKey" placeholder="Paste your Gemini API key..." type="password" value="AIzaSyD9xK2mP7qR4tV8wZ1nL5cB3jF6hG"/>
+<button aria-label="Show or hide API key" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface" id="toggleKeyBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block text-label-md font-label-md text-on-surface-variant" for="backupKey">
+              Backup Key <span class="text-label-sm font-label-sm text-outline">(Optional)</span>
+</label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-code-md font-code-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" id="backupKey" placeholder="Optional fallback key for large batches..." type="password"/>
+</div>
+</div>
+</section>
+<!-- Active Preparation Panel -->
+<section aria-label="Preparation Panel" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 space-y-6 shadow-sm">
+<!-- Panel Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-outline-variant">
+<div class="flex items-start sm:items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">table_chart</span>
+</div>
+<div>
+<div class="flex flex-wrap items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">q4_marketing_orders.xlsx</h2>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container-low px-2 py-0.5 rounded-full">4.2 MB · 14,820 rows</span>
+</div>
+<div class="flex flex-wrap items-center gap-2 mt-2">
+<!-- Auto-detected source type badge -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+                  Looks like a Google Ads export
+                </span>
+<!-- Header row detector badge -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">vertical_align_top</span>
+                  Header is on row 3
+                </span>
+</div>
+</div>
+</div>
+<!-- Sheet Selector Dropdown for Excel Files -->
+<div class="flex items-center gap-2.5 self-start lg:self-auto">
+<label class="text-label-md font-label-md text-on-surface-variant whitespace-nowrap" for="sheetSelect">Excel Sheet:</label>
+<select class="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm font-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" id="sheetSelect">
+<option selected="" value="orders_q4">Orders_Q4 (Active)</option>
+<option value="ad_spend_raw">Ad_Spend_Raw</option>
+<option value="customers_master">Customers_Master</option>
+</select>
+</div>
+</div>
+<!-- AI-Suggested Join Card -->
+<div class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">join_inner</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">AI-Suggested Join</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm">98% match</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-0.5">
+                Join Orders and Customers on <code class="font-code-sm text-code-sm bg-surface-container-lowest px-1.5 py-0.5 rounded border border-outline-variant">customer_id</code>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface text-label-md font-label-md hover:bg-surface-container transition-colors duration-150" type="button">
+              Preview
+            </button>
+<button class="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors duration-150 flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Accept Join</span>
+</button>
+</div>
+</div>
+<!-- Compact Schema / Row Preview Table -->
+<div class="overflow-x-auto rounded-lg border border-outline-variant">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-outline-variant">
+<tr>
+<th class="py-2.5 px-4 text-label-sm font-label-sm text-on-surface-variant">Row</th>
+<th class="py-2.5 px-4 text-label-sm font-label-sm text-on-surface">campaign_name</th>
+<th class="py-2.5 px-4 text-label-sm font-label-sm text-on-surface">customer_id</th>
+<th class="py-2.5 px-4 text-label-sm font-label-sm text-on-surface text-right">ad_spend</th>
+<th class="py-2.5 px-4 text-label-sm font-label-sm text-on-surface text-right">roas</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<tr class="bg-surface-container-lowest">
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface-variant">4</td>
+<td class="py-2.5 px-4 text-on-surface">PMax_Holiday_US</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface">CUST-88412</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface text-right">$1,420.50</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-secondary text-right font-medium">4.28x</td>
+</tr>
+<tr class="bg-surface-container-lowest">
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface-variant">5</td>
+<td class="py-2.5 px-4 text-on-surface">Search_Brand_Exact</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface">CUST-88419</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface text-right">$640.00</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-secondary text-right font-medium">6.15x</td>
+</tr>
+<tr class="bg-surface-container-lowest">
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface-variant">6</td>
+<td class="py-2.5 px-4 text-on-surface">Retargeting_Cart_7D</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface">CUST-88425</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface text-right">$312.80</td>
+<td class="py-2.5 px-4 font-code-sm text-code-sm text-on-surface text-right font-medium">3.84x</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Privacy Note Banner -->
+<div class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0">shield_lock</span>
+<p class="font-body-md text-body-md text-on-surface">
+<span class="font-semibold">Privacy guarantee:</span> Only column names and a 20-row sample go to AI.
+        </p>
+</div>
+<!-- Large Primary Bottom CTA -->
+<div class="flex justify-end pt-2 pb-6">
+<button class="w-full sm:w-auto px-8 py-4 rounded-xl bg-primary-container text-on-primary hover:bg-primary font-headline-sm text-headline-sm shadow-md hover:shadow-lg transition-all duration-150 active:scale-98 flex items-center justify-center gap-2.5" type="button">
+<span>Analyze My Data</span>
+<span class="material-symbols-outlined text-[22px]">arrow_forward</span>
+</button>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface border-t border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-8 py-6 max-w-7xl mx-auto gap-4">
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+          © 2025 InsightAI. Numbers by code. Explanation by AI.
+        </p>
+<div class="flex items-center gap-6 text-label-md font-label-md text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors duration-150" href="#privacy">Privacy</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#terms">Terms</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#documentation">Documentation</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#support">Support</a>
+</div>
+</div>
+</footer>
+</div>
+<!-- Floating "Run Full Analysis (1-Click)" Button -->
+<button class="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-5 py-3.5 rounded-full bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg shadow-lg hover:shadow-xl transition-all duration-150 active:scale-98" type="button">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+<span>Run Full Analysis (1-Click)</span>
+</button>
+<script>
+    // Toggle API key visibility
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+    const geminiKey = document.getElementById('geminiKey');
+    if (toggleKeyBtn && geminiKey) {
+      toggleKeyBtn.addEventListener('click', () => {
+        const isPassword = geminiKey.type === 'password';
+        geminiKey.type = isPassword ? 'text' : 'password';
+        toggleKeyBtn.querySelector('span').textContent = isPassword ? 'visibility_off' : 'visibility';
+      });
+    }
+
+    // Trigger file input from dropzone
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('bg-surface-container-low');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('bg-surface-container-low');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('bg-surface-container-low');
+      });
+    }
+  </script>
+</body></html>
