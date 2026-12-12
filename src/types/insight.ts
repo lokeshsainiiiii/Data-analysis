@@ -49,7 +49,8 @@ export type CleaningRuleId =
   | 'trim_standardize'
   | 'fix_types'
   | 'handle_missing'
-  | 'cap_outliers';
+  | 'cap_outliers'
+  | 'create_revenue_column';
 
 export interface CleaningStep {
   id: CleaningRuleId;
@@ -123,6 +124,8 @@ export interface ColumnMapping {
   roasCol: string;
   ltvCol: string;
   positionCol: string;
+  quantityCol: string;
+  discountCol: string;
   needsConfirmation: boolean;
   uncertainFields: string[];
 }

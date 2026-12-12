@@ -564,24 +564,37 @@ export default function App() {
   // Derive workingRows deterministically from immutable originalRows + appliedSteps
   const workingRows = useMemo(() => {
     if (originalRows.length === 0) return [];
-    return applyCleaningRules(originalHeaders, originalRows, columnRoles, appliedSteps);
-  }, [originalHeaders, originalRows, columnRoles, appliedSteps]);
+    return applyCleaningRules(originalHeaders, originalRows, columnRoles, appliedSteps, columnMapping);
+  }, [originalHeaders, originalRows, columnRoles, appliedSteps, columnMapping]);
+
+  const workingHeaders = useMemo(() => {
+    if (workingRows.length === 0) return originalHeaders;
+    const keys = Object.keys(workingRows[0] || {});
+    const extras = keys.filter((k) => !originalHeaders.includes(k));
+    return extras.length ? [...originalHeaders, ...extras] : originalHeaders;
+  }, [originalHeaders, workingRows]);
+
+  const workingColumnRoles = useMemo(() => {
+    const next = { ...columnRoles };
+    if (workingHeaders.includes('revenue') && !next['revenue']) next['revenue'] = 'metric';
+    return next;
+  }, [columnRoles, workingHeaders]);
 
   const profile = useMemo(() => {
-    return profileDataset(originalHeaders, workingRows, columnRoles);
-  }, [originalHeaders, workingRows, columnRoles]);
+    return profileDataset(workingHeaders, workingRows, workingColumnRoles);
+  }, [workingHeaders, workingRows, workingColumnRoles]);
 
   const originalProfile = useMemo(() => {
     return profileDataset(originalHeaders, originalRows, columnRoles);
   }, [originalHeaders, originalRows, columnRoles]);
 
   const cleaningSteps = useMemo(() => {
-    const base = buildCleaningSteps(originalHeaders, originalRows, columnRoles, appliedSteps);
+    const base = buildCleaningSteps(originalHeaders, originalRows, columnRoles, appliedSteps, columnMapping);
     return base.map((step) => ({
       ...step,
       enabled: !disabledSteps.has(step.id),
     }));
-  }, [originalHeaders, originalRows, columnRoles, appliedSteps, disabledSteps]);
+  }, [originalHeaders, originalRows, columnRoles, appliedSteps, disabledSteps, columnMapping]);
 
   // Available filter options from workingRows
   const { availableChannels, availableCategories } = useMemo(() => {
@@ -1785,9 +1798,9 @@ export default function App() {
               fileName={projectName}
               originalRows={originalRows}
               workingRows={workingRows}
-              headers={originalHeaders}
+              headers={workingHeaders}
               profile={originalProfile}
-              columnRoles={columnRoles}
+              columnRoles={workingColumnRoles}
               onChangeColumnRole={(col, role) =>
                 setColumnRoles((prev) => ({ ...prev, [col]: role }))
               }
@@ -1823,7 +1836,7 @@ export default function App() {
                 setTemplate(tpl);
                 setFilters({ dateRange: 'All', channel: 'All', category: 'All' });
               }}
-              headers={originalHeaders}
+              headers={workingHeaders}
               mapping={columnMapping}
               onUpdateMapping={setColumnMapping}
               filters={filters}

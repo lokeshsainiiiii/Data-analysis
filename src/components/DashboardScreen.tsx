@@ -420,17 +420,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { key: 'dateCol', label: language === 'hi' ? 'तिथि कॉलम (Date)' : 'Date Column' },
-                { key: 'channelCol', label: language === 'hi' ? 'चैनल कॉलम' : 'Channel Column' },
-                { key: 'campaignCol', label: language === 'hi' ? 'कैंपेन / क्वेरी कॉलम' : 'Campaign / Query Column' },
-                { key: 'productCol', label: language === 'hi' ? 'उत्पाद / पेज कॉलम' : 'Product / Page Column' },
-                { key: 'spendCol', label: language === 'hi' ? 'खर्च कॉलम (Spend)' : 'Spend / Cost Column' },
-                { key: 'revenueCol', label: language === 'hi' ? 'राजस्व कॉलम (Revenue)' : 'Revenue Column' },
-                { key: 'customerCol', label: language === 'hi' ? 'ग्राहक ID (CAC/LTV)' : 'Customer ID (CAC/LTV)' },
-                { key: 'ltvCol', label: language === 'hi' ? 'LTV कॉलम (वैकल्पिक)' : 'LTV Column (Optional)' },
-                { key: 'clicksCol', label: language === 'hi' ? 'क्लिक्स (SEO / विज्ञापन)' : 'Clicks (SEO / Ads)' },
-                { key: 'impressionsCol', label: language === 'hi' ? 'इंप्रेशन (SEO / विज्ञापन)' : 'Impressions (SEO / Ads)' },
-                { key: 'positionCol', label: language === 'hi' ? 'औसत पोजीशन (SEO)' : 'Avg Position (SEO)' },
+                { key: 'dateCol', label: 'Date column' },
+                { key: 'channelCol', label: 'Channel column' },
+                { key: 'campaignCol', label: 'Campaign / Query column' },
+                { key: 'productCol', label: 'Product / Page column' },
+                { key: 'spendCol', label: 'Spend / Cost column' },
+                { key: 'revenueCol', label: 'Revenue column' },
+                { key: 'quantityCol', label: 'Quantity (QTY) column' },
+                { key: 'discountCol', label: 'Discount column' },
+                { key: 'customerCol', label: 'Customer ID (CAC/LTV)' },
+                { key: 'ltvCol', label: 'LTV column (optional)' },
+                { key: 'clicksCol', label: 'Clicks (SEO / Ads)' },
+                { key: 'impressionsCol', label: 'Impressions (SEO / Ads)' },
+                { key: 'positionCol', label: 'Avg position (SEO)' },
               ].map((field) => (
                 <label key={field.key} className="space-y-1">
                   <span className="block text-[11px] font-medium text-on-surface-variant dark:text-surface-variant">

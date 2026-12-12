@@ -301,11 +301,54 @@ export function profileDataset(
   };
 }
 
+function detectRevenueSource(
+  headers: string[],
+  columnRoles: Record<string, ColumnRole>,
+  mapping?: Partial<ColumnMapping> | null
+): { sourceCol: string; kind: 'revenue' | 'profit' | 'amount' | 'price_qty' | 'price_qty_discount' | 'none'; priceCol?: string; qtyCol?: string; discountCol?: string } {
+  const byLower = new Map(headers.map((h) => [h.toLowerCase(), h]));
+  const findByPattern = (patterns: RegExp[], exclude: RegExp[] = []) => {
+    for (const h of headers) {
+      const l = h.toLowerCase();
+      if (exclude.some((r) => r.test(l))) continue;
+      if (patterns.some((r) => r.test(l))) return h;
+    }
+    return '';
+  };
+
+  if (mapping?.revenueCol && byLower.has(mapping.revenueCol.toLowerCase())) {
+    const col = byLower.get(mapping.revenueCol.toLowerCase())!;
+    return { sourceCol: col, kind: /profit/i.test(col) ? 'profit' : 'revenue' };
+  }
+
+  const directRevenue = findByPattern([/\b(revenue|sales|turnover|gross sales|net sales)\b/i, /\btotal[_\s-]*(revenue|sales|amount)\b/i], [/\b(cost|spend|expense|discount|tax|shipping)\b/i]);
+  if (directRevenue) return { sourceCol: directRevenue, kind: 'revenue' };
+
+  const profitCol = findByPattern([/\b(net profit|gross profit|profit)\b/i, /\bprofit[_\s-]*(amount|value)?\b/i]);
+  if (profitCol) return { sourceCol: profitCol, kind: 'profit' };
+
+  const amountCol = findByPattern([/\b(total amount|grand total|order amount|amount)\b/i], [/\b(discount|tax|shipping|spend|cost)\b/i]);
+  if (amountCol) return { sourceCol: amountCol, kind: 'amount' };
+
+  const qtyCol = (mapping?.quantityCol && byLower.get(mapping.quantityCol.toLowerCase())) || findByPattern([/\b(quantity|qty|units sold|units|items sold|item quantity|lineitem quantity|product quantity)\b/i]);
+  const priceCol = findByPattern([/\b(unit price|price per unit|selling price|sale price|price|rate|mrp)\b/i], [/\b(discount|tax|shipping)\b/i]);
+  const discountCol = (mapping?.discountCol && byLower.get(mapping.discountCol.toLowerCase())) || findByPattern([/\b(discount amount|discount value|discount amt|coupon discount|promo discount|markdown|discount|rebate|offer|coupon|promo)\b/i], [/\b(discount rate|discount percent|discount %|percent off|% off|pct|code)\b/i]);
+  if (priceCol && qtyCol) {
+    return { sourceCol: priceCol, kind: discountCol ? 'price_qty_discount' : 'price_qty', priceCol, qtyCol, discountCol: discountCol || undefined };
+  }
+
+  const roleRevenue = headers.find((h) => columnRoles[h] === 'metric' && /\b(revenue|sales|amount|profit)\b/i.test(h));
+  if (roleRevenue) return { sourceCol: roleRevenue, kind: /profit/i.test(roleRevenue) ? 'profit' : 'revenue' };
+
+  return { sourceCol: '', kind: 'none' };
+}
+
 export function buildCleaningSteps(
   headers: string[],
   originalRows: Record<string, string>[],
   columnRoles: Record<string, ColumnRole>,
-  appliedSteps: CleaningRuleId[]
+  appliedSteps: CleaningRuleId[],
+  mapping?: Partial<ColumnMapping> | null
 ): CleaningStep[] {
   const prof = profileDataset(headers, originalRows, columnRoles);
 
@@ -330,7 +373,38 @@ export function buildCleaningSteps(
     })) whitespaceRows++;
   });
 
+  const hasRevenueCol =
+    headers.some((h) => h.toLowerCase() === 'revenue') ||
+    Boolean(mapping?.revenueCol && headers.includes(mapping.revenueCol));
+  const revenueSource = detectRevenueSource(headers, columnRoles, mapping);
+  const canCreateRevenue = !hasRevenueCol && revenueSource.kind !== 'none';
+  const revenueLabel =
+    revenueSource.kind === 'profit'
+      ? `Create "revenue" column from profit (${revenueSource.sourceCol})`
+      : revenueSource.kind === 'amount'
+      ? `Create "revenue" column from amount (${revenueSource.sourceCol})`
+      : revenueSource.kind === 'price_qty_discount'
+      ? `Create "revenue" column (price × qty − discount)`
+      : revenueSource.kind === 'price_qty'
+      ? `Create "revenue" column (price × qty)`
+      : `Create "revenue" column from ${revenueSource.sourceCol || 'available data'}`;
+
   const steps: CleaningStep[] = [
+    {
+      id: 'create_revenue_column',
+      label: revenueLabel,
+      description:
+        'Adds a revenue column (at the end) when missing. Uses profit/amount as a fallback, or calculates price × qty − discount when available.',
+      affectedRows: originalRows.length,
+      enabled: canCreateRevenue,
+      applied: appliedSteps.includes('create_revenue_column'),
+      severity: 'warning',
+      sqlPreview: `ALTER TABLE working_data ADD COLUMN revenue DOUBLE; -- filled from ${
+        revenueSource.kind === 'price_qty_discount' || revenueSource.kind === 'price_qty'
+          ? 'price*qty-discount'
+          : revenueSource.sourceCol || 'derived source'
+      }`,
+    },
     {
       id: 'remove_duplicates',
       label: `Remove ${prof.duplicateCount} duplicate rows`,
@@ -423,7 +497,8 @@ export function applyCleaningRules(
   headers: string[],
   originalRows: Record<string, string>[],
   columnRoles: Record<string, ColumnRole>,
-  rulesToApply: CleaningRuleId[]
+  rulesToApply: CleaningRuleId[],
+  mapping?: Partial<ColumnMapping> | null
 ): Record<string, string>[] {
   if (rulesToApply.length === 0) {
     return originalRows;
@@ -764,33 +839,49 @@ export async function runReadOnlyDuckDBQuery(
 }
 
 export function autoMapColumns(headers: string[], roles: Record<string, ColumnRole>): ColumnMapping {
-  const findCol = (patterns: RegExp[]): string => {
-    for (const p of patterns) {
-      const hit = headers.find((h) => p.test(h.toLowerCase()));
-      if (hit) return hit;
+  const norm = (h: string) => h.toLowerCase().trim().replace(/[^a-z0-9%]+/g, ' ').replace(/\s+/g, ' ');
+  const scoredFind = (patterns: Array<{ re: RegExp; score: number }>, exclude: RegExp[] = []): string => {
+    let best = '';
+    let bestScore = -1;
+    for (const h of headers) {
+      const n = norm(h);
+      if (!n) continue;
+      if (exclude.some((r) => r.test(n))) continue;
+      let score = 0;
+      for (const p of patterns) if (p.re.test(n)) score += p.score;
+      if (roles[h] === 'metric' && /\b(spend|cost|revenue|sales|amount|profit|click|impression|conversion|order|qty|quantity|roas|ltv|position|discount)\b/.test(n)) score += 1;
+      if (roles[h] === 'date' && /\b(date|day|time|week|month)\b/.test(n)) score += 1;
+      if (roles[h] === 'dimension' && /\b(channel|campaign|product|customer|source|medium|page)\b/.test(n)) score += 1;
+      if (score > bestScore) { bestScore = score; best = h; }
     }
-    return '';
+    return bestScore > 0 ? best : '';
   };
 
-  const dateCol = findCol([/^date/, /date_utc/, /order_date/, /day/, /time/]) || headers.find((h) => roles[h] === 'date') || '';
-  const channelCol = findCol([/^channel$/, /source/, /platform/, /medium/]);
-  const campaignCol = findCol([/campaign/, /ad_group/, /adset/, /keyword/, /query/, /landing_page/, /page/]);
-  const productCol = findCol([/product/, /sku/, /item/, /title/, /page/]);
-  const customerCol = findCol([/customer/, /user_id/, /client/]);
-  const orderIdCol = findCol([/order_id/, /transaction/, /id$/]);
-  const spendCol = findCol([/spend/, /cost/, /ad_spend/, /budget/]);
-  const revenueCol = findCol([/revenue/, /sales/, /total_price/, /value/, /amount/]);
-  const clicksCol = findCol([/click/]);
-  const impressionsCol = findCol([/impression/, /views/]);
-  const conversionsCol = findCol([/conversion/, /purchase/, /leads/]);
-  const ordersCol = findCol([/^orders$/, /order_count/, /qty/, /quantity/]);
-  const roasCol = findCol([/roas/]);
-  const ltvCol = findCol([/\bltv\b/, /lifetime_value/, /\bclv\b/, /customer_value/]);
-  const positionCol = findCol([/position/, /avg_pos/, /\brank\b/, /serp/]);
+  const dateCol = scoredFind([{ re: /\b(date utc|date)\b/, score: 10 }, { re: /\b(order date|purchase date|day|time|week|month)\b/, score: 8 }]) || headers.find((h) => roles[h] === 'date') || '';
+  const channelCol = scoredFind([{ re: /\b(channel|source medium|source platform|traffic source)\b/, score: 10 }, { re: /\b(platform|medium|source)\b/, score: 7 }], [/campaign|ad group|keyword/]);
+  const campaignCol = scoredFind([{ re: /\b(campaign|ad group|adset|ad set)\b/, score: 10 }, { re: /\b(keyword|query|search term|utm campaign)\b/, score: 7 }]);
+  const productCol = scoredFind([{ re: /\b(product|sku|item name|item)\b/, score: 10 }, { re: /\b(title|landing page|page path)\b/, score: 5 }], [/customer|user/]);
+  const customerCol = scoredFind([{ re: /\b(customer id|user id|client id)\b/, score: 10 }, { re: /\b(customer|client|user)\b/, score: 7 }]);
+  const orderIdCol = scoredFind([{ re: /\b(order id|transaction id|txn id|invoice)\b/, score: 10 }, { re: /\bid\b/, score: 3 }], [/campaign|product|customer/]);
+  const spendCol = scoredFind([{ re: /\b(ad spend|amount spent|cost|spend)\b/, score: 10 }, { re: /\b(budget|cpc cost)\b/, score: 5 }], [/revenue|sales|profit|roas|ctr|cpc\b(?! cost)/]);
+  let revenueCol = scoredFind([{ re: /\b(revenue|total revenue|sales revenue|net sales|gross sales|sales)\b/, score: 10 }, { re: /\b(total amount|amount|order value|gmv|turnover)\b/, score: 7 }], [/cost|spend|budget|discount|tax|shipping|margin|roas|ctr|cpc/]);
+  if (!revenueCol) {
+    // profit-aware fallback (requested): use profit when revenue is missing
+    revenueCol = scoredFind([{ re: /\b(net profit|gross profit|profit)\b/, score: 10 }], [/margin %|percent|ratio/]);
+  }
+  const clicksCol = scoredFind([{ re: /\b(clicks?)\b/, score: 10 }], [/ctr|click through/]);
+  const impressionsCol = scoredFind([{ re: /\b(impressions?|impr)\b/, score: 10 }], [/ctr/]);
+  const conversionsCol = scoredFind([{ re: /\b(conversions?|conversion)\b/, score: 10 }, { re: /\b(leads?|purchases?)\b/, score: 7 }], [/rate/]);
+  const quantityCol = scoredFind([{ re: /\b(quantity|qty|units sold|units|items sold|item quantity|lineitem quantity|product quantity)\b/, score: 10 }], [/price|rate|discount/]);
+  const ordersCol = scoredFind([{ re: /\b(orders?|order count|transactions?)\b/, score: 9 }], [/order id|value/]) || (quantityCol ? '' : '');
+  const discountCol = scoredFind([{ re: /\b(discount amount|discount value|discount amt|coupon discount|promo discount|markdown|discount|rebate|offer|coupon|promo)\b/, score: 10 }], [/\b(discount %|discount percent|discount rate|percent off|% off|pct|code)\b/]);
+  const roasCol = scoredFind([{ re: /\b(roas|return on ad spend)\b/, score: 10 }]);
+  const ltvCol = scoredFind([{ re: /\b(ltv|lifetime value|clv|customer lifetime value)\b/, score: 10 }]);
+  const positionCol = scoredFind([{ re: /\b(avg position|average position|position|rank|serp)\b/, score: 10 }]);
 
   const uncertainFields: string[] = [];
-  if (!spendCol && !clicksCol) uncertainFields.push('spendCol');
-  if (!revenueCol && !impressionsCol) uncertainFields.push('revenueCol');
+  if (!spendCol && !clicksCol && !revenueCol) uncertainFields.push('spendCol');
+  if (!revenueCol) uncertainFields.push('revenueCol');
   if (!dateCol) uncertainFields.push('dateCol');
 
   return {
@@ -805,10 +896,12 @@ export function autoMapColumns(headers: string[], roles: Record<string, ColumnRo
     clicksCol,
     impressionsCol,
     conversionsCol,
-    ordersCol,
+    ordersCol: ordersCol || quantityCol,
     roasCol,
     ltvCol,
     positionCol,
+    quantityCol,
+    discountCol,
     needsConfirmation: uncertainFields.length > 0,
     uncertainFields,
   };
